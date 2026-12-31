@@ -1,53 +1,51 @@
 """
-CovSurv-EP (v3): Exact Law-of-Total-Covariance Coupled Probit-EP with Globally Strictly
-Concave Binomial Survival Acquisition for Sequential Experimental Design (BO & AL) under
-Informative Binary Censoring and Finite Failure Budgets (K).
+CovSurv-EP (v3.1): Fixed-Grid Probit-EP Safety Ensemble with PSD Normalized Posterior-Feature
+Response Kernel and Globally Strictly Concave Binomial Survival Acquisition for Sequential
+Experimental Design (BO & AL) under Informative Binary Censoring and Finite Failure Budgets (K).
 
 Zero offline policy training. Zero RL / ES heuristics. Zero free acquisition hyperparameters.
-Three Occam-minimal, zero-counterexample pillars (audited via unconfounded single-switch
-ablations and 12 mathematical & invariance unit tests):
+Three Occam-minimal components (audited via unconfounded single-switch ablations and 12+
+mathematical, causal-leakage, and affine-equivariance unit tests):
 
-  1. One-Class Identifiability Gate + Probit-EP Safety GP (Theorem 1):
-       - Vectorized damped Probit Expectation Propagation (EP) over a fixed 6-model grid
-         ({Matern-3/2, RBF} x {0.18, 0.28, 0.42}*sqrt(D), amp=2.0, sig_lik=0.20, ls_prior=False).
-       - Theorem 1a (Exact Gaussian Orthant Collapse): Under all-safe observations (|F_t| = 0)
-         with >= 2 distinct inputs and fixed amplitude/probit noise, the exact orthant likelihood
-         Pr(f_i + eps_i > 0 forall i) increases strictly with isotropic correlation (Plackett's
-         identity), pushing exact MLE ell -> inf.
-       - Theorem 1b (Finite-Sweep EP Non-Monotonicity & One-Class Gate): Because damped
-         finite-sweep EP does not preserve exact orthant monotonicity and one-class evidence is
-         unidentifiable, the One-Class Gate uniformly averages the 6 spatial models with rho = 0
-         whenever |F_t| = 0 or |S_t| = 0 (guaranteeing exact 0.00e+00 zero-failure identity).
+  1. One-Class Identifiability Gate + Fixed-Grid Probit-EP Safety Ensemble (Theorem 1):
+       - Vectorized damped parallel Probit Expectation Propagation (5 sweeps, damping=0.7) over a
+         fixed 6-model spatial grid ({Matern-3/2, RBF} x {0.18, 0.28, 0.42}*sqrt(D), amp=2.0, sig_lik=0.20).
+       - Theorem 1a (Exact Gaussian Orthant Collapse): For the exact all-safe Gaussian orthant
+         likelihood Pr(f_i + eps_i > 0 forall i) with >= 2 distinct inputs and fixed amplitude/noise,
+         exact likelihood increases strictly with isotropic correlation (Plackett's identity), pushing
+         exact MLE ell -> inf.
+       - Remark / Counterexample 1b (Finite-Sweep EP Non-Monotonicity & One-Class Gate): Concrete
+         constructions show damped finite-sweep EP does not preserve exact orthant monotonicity.
+         Whenever |F_t| = 0 or |S_t| = 0, the One-Class Gate uniformly averages the 6 spatial models
+         with rho = 0 (guaranteeing exact 0.00e+00 zero-failure identity).
 
-  2. Exact Law-of-Total-Covariance Convex NIGP (Proposition 1):
-       - Once both classes are observed (|S_t| >= 1 and |F_t| >= 1), fit the exact Type-II MAP GP
-         on safe observations jointly at [X_ctx, X_pool] to obtain standardized posterior mean
-         mu_tilde_f (exact observed y on safe points, GP mean on censored failures/pool) and exact
-         scalar-normalized conditional covariance Sigma_tilde_f (zeroed on safe rows/cols where
-         y_i is exact, normalized by positive scalar cov_denom so PSD is strictly preserved).
-       - Under linear informative censoring g_resp(x) = w_f * f_tilde(x), the exact marginal
-         errors-in-variables kernel is strictly PSD:
-             K_resp(x, x') = mu_tilde_f(x) * mu_tilde_f(x') + Sigma_tilde_f(x, x').
+  2. PSD Normalized Posterior-Feature Response Kernel + Convex Mixing (Proposition 1):
+       - Once both classes are observed (|S_t| >= 1 and |F_t| >= 1), fit the Type-II MAP GP on safe
+         observations jointly at [X_ctx, X_pool] to obtain standardized clipped posterior means
+         mu_tilde_f (exact observed y on safe points, GP mean on censored failures/pool) and
+         scalar-normalized conditional covariance Sigma_tilde_f (zeroed on safe rows/cols, normalized
+         by positive scalar cov_denom).
+       - The constructed response-feature kernel K_resp(x, x') = mu_tilde_f(x) * mu_tilde_f(x') +
+         Sigma_tilde_f(x, x') is positive semidefinite (PSD) jointly over [X_ctx, X_pool].
        - Convex kernel mixing K_g(x, x'; rho) = alpha^2 * [(1 - rho) K_sp + rho K_resp] over
-         rho in {0.20, 0.45, 0.65} with an exact 50/50 hierarchical Bayesian group prior
-         pi(H_0: Spatial) = pi(H_1: Coupled) = 0.5.
-       - Proposition 1 guarantees: (a) exact joint PSD over [X_ctx, X_pool], (b) exact 0.00e+00
-         zero-failure identity, (c) exact 0.00e+00 masked-failure-y invariance, and (d) exact
-         positive affine y-scale covariance.
+         rho in {0.20, 0.45, 0.65} with a 50/50 hierarchical Bayesian group prior pi(H_0)=pi(H_1)=0.5.
+       - Proposition 1 guarantees: (a) joint PSD over [X_ctx, X_pool], (b) exact 0.00e+00
+         zero-failure identity, (c) exact 0.00e+00 masked-failure-y invariance, and (d) positive
+         affine y-scale equivariance (y -> a*y + b, prior_var -> a^2 * prior_var, a > 0).
 
   3. Globally Strictly Concave Exact Binomial Survival Acquisition (BinSurv, Theorem 2)
      + Safe-Domain Utility (Safe-EIG for AL, Stable Piecewise Log-EI for BO):
        log A_BS(x | h, k) = log u(x) + log p_s(x) + log S_k(h - 1; p_s(x)),
      for active states (k >= 1, h >= 1), where S_k(n; p) = P(Bin(n, 1-p) < k) = I_p(n-k+1, k).
        - Theorem 2a (Global Strict Concavity): For every h >= 1 and 1 <= k <= h, W_BS(p; h, k) =
-         log p + log S_k(h - 1; p) is globally strictly concave on p in (0, 1) (Prékopa's theorem
-         on the log-concave Beta density inside the incomplete Beta integral; ZERO counterexamples).
-       - Theorem 2b (Exact Boundaries & Monotone Risk Sorting): Exact myopic boundaries at h = 1
-         and k >= h (W_BS = log p), exact power boundary at k = 1 (W_BS = h * log p), and strict
-         discrete-pool monotone risk sorting in k in {1, ..., h} for fixed history & p_R < p_S.
-       - Occam Pruning: Retains legacy `dual_yield` as an explicit single-switch ablation
-         (`abl_with_yield`) verifying that removing the redundant Wald factor log(Y/h) improves
-         AL and restores global strict concavity.
+         log p + log S_k(h - 1; p) is globally strictly concave on p in (0, 1) (Prékopa's theorem;
+         verified with 0/4,059 violations in float64; implemented with float64 accumulation and
+         endpoint clamping before float32 cast).
+       - Theorem 2b (Exact Boundaries & Pairwise Monotone Risk Sorting): Exact myopic boundaries
+         at h = 1 and k >= h (W_BS = log p), exact power boundary at k = 1 (W_BS = h * log p),
+         and pairwise comparative-static risk monotonicity in k in {1, ..., h} for fixed history.
+       - Pareto Trade-Off Ablation: Retains legacy `dual_yield` as single-switch ablation
+         `abl_with_yield` documenting the concavity vs K=1 conservatism trade-off.
 """
 
 import math
@@ -197,7 +195,8 @@ def _fit_f_joint_cov(
     Sig_cc = Sig_all[:, :M, :M]
     Sig_pc = Sig_all[:, M:, :M]
     Sig_pp = Sig_all[:, M:, M:]
-    diag_p = torch.diagonal(Sig_pp, dim1=1, dim2=2).clamp(min=1e-6)
+    pv_floor = max(float(prior_var), 1e-30) * 1e-6
+    diag_p = torch.diagonal(Sig_pp, dim1=1, dim2=2).clamp(min=pv_floor)
     var_p = diag_p + f_all["noise_var"].unsqueeze(1)
     return {
         "mu_c": mu_c,
@@ -334,7 +333,7 @@ def _compute_covsurv_response_kernel(
     y_mean1 = (yc1 * ok_f1).sum(dim=1, keepdim=True) / n_ok1
     y_var1 = (((yc1 - y_mean1) ** 2) * ok_f1).sum(dim=1, keepdim=True) / (n_ok1 - 1.0).clamp(min=1.0)
     # Scale-covariant variance floor proportional to prior_var!
-    y_var1 = y_var1.clamp(min=max(float(prior_var), 1e-12) * 1e-6)
+    y_var1 = y_var1.clamp(min=max(float(prior_var), 1e-30) * 1e-6)
     y_std1 = torch.sqrt(y_var1)
 
     mu_c_raw = torch.where(ok1, yc1, f_joint["mu_c"][idx1])
@@ -466,7 +465,7 @@ def fit_covsurv_ep(
             n_ok1 = ok_f1.sum(dim=1, keepdim=True).clamp(min=1.0)
             y_mean1 = (yc1 * ok_f1).sum(dim=1, keepdim=True) / n_ok1
             y_var1 = (((yc1 - y_mean1) ** 2) * ok_f1).sum(dim=1, keepdim=True) / (n_ok1 - 1.0).clamp(min=1.0)
-            y_var1 = y_var1.clamp(min=max(float(prior_var), 1e-12) * 1e-10)
+            y_var1 = y_var1.clamp(min=max(float(prior_var), 1e-30) * 1e-10)
             mu_c_raw = torch.where(ok1, yc1, f_joint["mu_c"][idx1])
             sig2_c = torch.where(ok1, torch.zeros_like(mu_c_raw), torch.diagonal(f_joint["Sig_cc"][idx1], dim1=1, dim2=2).clamp(min=0.0))
             zc = ((mu_c_raw - y_mean1) / torch.sqrt(y_var1 + sig2_c)).clamp(-3.0, 3.0) * mf1
@@ -614,7 +613,8 @@ def covsurv_ep_select(
 
     # 2. Safe-Domain Utility log u(x) (scale-invariant in y!)
     if task_type == "bo":
-        log_u_raw = log_normal_ei_stable(f_joint["mu_f"], f_joint["var_f"].clamp(min=1e-18).sqrt(), y_inc)
+        var_floor = max(float(prior_var), 1e-30) * 1e-12
+        log_u_raw = log_normal_ei_stable(f_joint["mu_f"], f_joint["var_f"].clamp(min=var_floor).sqrt(), y_inc)
         u_max = log_u_raw.masked_fill(~avail, -1e18).max(dim=1, keepdim=True).values
         log_u = torch.where(torch.isfinite(u_max), log_u_raw - u_max, torch.zeros_like(log_u_raw))
         u_pos = torch.exp(log_u_raw.clamp(min=-80.0, max=80.0))
@@ -660,7 +660,7 @@ def covsurv_ep_select(
             gh_z = (-1.7320508075688772, 0.0, 1.7320508075688772)
             gh_w = (1.0 / 6.0, 2.0 / 3.0, 1.0 / 6.0)
             mu_a = f_joint["mu_f"][b_exp, cand].reshape(BM, 1)
-            sd_a = f_joint["var_f"][b_exp, cand].clamp(min=1e-7).sqrt().reshape(BM, 1)
+            sd_a = f_joint["var_f"][b_exp, cand].clamp(min=max(float(prior_var), 1e-30) * 1e-7).sqrt().reshape(BM, 1)
             yi_e = y_inc.unsqueeze(1).expand(B, M_c, 1).reshape(BM, 1)
             y_base = y_clean.unsqueeze(1).expand(B, M_c, -1).reshape(BM, -1)
             v_pos = torch.zeros(BM, device=dev)
@@ -672,7 +672,7 @@ def covsurv_ep_select(
                     f_n = _fit_f_joint_cov(cx_e[st:ed], cy_pos, ok_pos[st:ed], xp_e[st:ed], prior_var=prior_var)
                     ps_n = fit_covsurv_ep(cx_e[st:ed], cy_pos, cs_pos[st:ed], vm_e[st:ed], xp_e[st:ed], f_n, prior_var)
                     yi_n = torch.maximum(yi_e[st:ed], y_fant)
-                    ei_n = torch.exp(log_normal_ei_stable(f_n["mu_f"], f_n["var_f"].clamp(min=1e-18).sqrt(), yi_n).clamp(min=-80.0, max=80.0))
+                    ei_n = torch.exp(log_normal_ei_stable(f_n["mu_f"], f_n["var_f"].clamp(min=max(float(prior_var), 1e-30) * 1e-12).sqrt(), yi_n).clamp(min=-80.0, max=80.0))
                     v_pos[st:ed] = v_pos[st:ed] + w_gh * (ps_n * ei_n).masked_fill(~av_flat[st:ed], -1e18).max(dim=1).values.clamp(min=0.0)
         else:
             cy_pos_all = torch.cat([y_clean.unsqueeze(1).expand(B, M_c, -1).reshape(BM, -1), f_joint["mu_f"][b_exp, cand].reshape(BM, 1)], dim=1)
@@ -1014,15 +1014,28 @@ def run_gate3_dualsurv_tests(device: str = "cuda") -> bool:
         assert (d1["p_s"] - d2["p_s"]).abs().max().item() == 0.0, f"Test 8a failure-y leaked into p_s ({tt})"
         assert torch.equal(a1, a2), f"Test 8b failure-y leaked into actions ({tt})"
 
-    # Test 9: Proposition 1d — Exact Positive Affine y-Scale Covariance (0.01x and 100x)
-    for sc_fac in (0.01, 100.0):
+    # Test 9: Proposition 1d — Strict 64-History Positive Affine y-Scale Equivariance (y -> a*y + b, prior_var -> a^2*prior_var)
+    B_aff = 64
+    Xc_aff = torch.rand(B_aff, M_t, D_t, generator=g).to(device)
+    yc_aff = torch.randn(B_aff, M_t, generator=g).to(device)
+    Xp_aff = torch.rand(B_aff, Np_t, D_t, generator=g).to(device)
+    vm_aff = torch.ones(B_aff, M_t, dtype=torch.bool, device=device)
+    av_aff = torch.ones(B_aff, Np_t, dtype=torch.bool, device=device)
+    sc_aff = torch.ones(B_aff, M_t, device=device)
+    sc_aff[16:, -2:] = 0.0
+    yi_aff = yc_aff.masked_fill(sc_aff < 0.5, -1e9).max(dim=1, keepdim=True).values
+    k_aff = torch.full((B_aff,), 2.0, device=device)
+    for sc_fac, shift_rel in ((1e-3, 0.0), (0.01, -5.0), (10.0, 5.0), (100.0, -3.0)):
+        shift = shift_rel * sc_fac
         for tt in ("bo", "al"):
-            a0, _, d0 = covsurv_ep_select(Xc, yc, sc_mix, vm, Xp, av, yi_safe, torch.full((B_t,), 2.0, device=device), 15, tt, prior_var=1.0)
-            as_, _, ds = covsurv_ep_select(Xc, yc * sc_fac, sc_mix, vm, Xp, av, yi_safe * sc_fac, torch.full((B_t,), 2.0, device=device),
-                                           15, tt, prior_var=1.0 * (sc_fac ** 2))
+            a0, _, d0 = covsurv_ep_select(Xc_aff, yc_aff, sc_aff, vm_aff, Xp_aff, av_aff, yi_aff, k_aff, 15, tt, prior_var=1.0)
+            as_, _, ds = covsurv_ep_select(
+                Xc_aff, yc_aff * sc_fac + shift, sc_aff, vm_aff, Xp_aff, av_aff, yi_aff * sc_fac + shift,
+                k_aff, 15, tt, prior_var=1.0 * (sc_fac ** 2),
+            )
             ps_diff = (d0["p_s"] - ds["p_s"]).abs().max().item()
-            assert ps_diff < 1e-4, f"Test 9a scale covariance p_s diff={ps_diff} (scale={sc_fac}, {tt})"
-            assert torch.equal(a0, as_), f"Test 9b scale covariance action mismatch (scale={sc_fac}, {tt})"
+            assert ps_diff < 2e-5, f"Test 9a affine equivariance p_s diff={ps_diff} (scale={sc_fac}, shift={shift}, {tt})"
+            assert torch.equal(a0, as_), f"Test 9b affine equivariance action mismatch (scale={sc_fac}, shift={shift}, {tt})"
 
     # Test 10: Edge cases & norm_inv_mills exact tail at z = -6.01
     _, ps_empty, _ = covsurv_ep_select(Xc[:2], yc[:2], sc_all1[:2], vm[:2], Xp[:2], torch.zeros(2, Np_t, dtype=torch.bool, device=device),

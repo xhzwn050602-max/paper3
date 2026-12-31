@@ -1,0 +1,38 @@
+[GATE-3 PASS] All 12 CovSurv-EP mathematical, concavity, PSD, Theorem 1/2, and invariance unit tests PASSED!
+====================================================================================
+[GATE-3 Baselines 2024-2026] Unit Tests: LogCEI, cMES-Binary, 2-Step GP Lookahead
+====================================================================================
+  [Test 1] LogCEI exact log_h(-50..+50) finite & monotone (0 jump at -8/-25): -1258.7 .. 3.9
+  [Test 2-BO] LogCEI, cMES-Binary, 2-Step GP Lookahead (h=1 exact): ALL PASSED
+  [Test 2-AL] LogCEI, cMES-Binary, 2-Step GP Lookahead (h=1 exact): ALL PASSED
+[GATE-3 Baselines 2024-2026] ALL TESTS PASSED PERFECTLY!
+[GATE-3 TEST 13 PASS] Zero hidden-failure-y causal leakage verified (0/32 action diffs across LGBB/Engine/Airfoil BO & AL)!
+[VAL-LOCKED] Loaded frozen hyperparams from /data/xh/results/paper3_covsurv_v31_causal_5seeds/locked_val_cfg.json
+[OFFICIAL ASAL STRICT=TRUE] 2D=ContinuousGP2DPolicy_loss_MinUnsafeGPEntropy2LossConfig/T1x40_alpha5_seed2 | 3D=ContinuousGP3DPolicy_loss_MinUnsafeGPEntropy2LossConfig/T1x60_alpha5_seed0 | GPU=NVIDIA RTX A6000
+
+==================== [PD1 | seed=4] ====================
+  pd1_bo               | OURS=+0.0086 | noId=+0.0089 | noN=+0.0092 | noCv=+0.0085 | +Yld=+0.0087 | sDyn=+0.0091 | K1s=14% Nsf=6.9
+  pd1_al               | OURS=-1.4541 | noId=-1.4916 | noN=-1.4542 | noCv=-1.4559 | +Yld=-1.4720 | sDyn=-1.3710 | K1s=22% Nsf=10.8
+
+==================== [LGBB | seed=4] ====================
+  nasa_lgbb_2d_bo      | OURS=+0.2717 | noId=+0.2699 | noN=+0.2703 | noCv=+0.2703 | +Yld=+0.2713 | sDyn=+0.2757 | K1s=0% Nsf=4.5
+  nasa_lgbb_2d_al      | OURS=-0.8413 | noId=-0.8586 | noN=-0.8517 | noCv=-0.8442 | +Yld=-0.8317 | sDyn=-0.7614 | K1s=0% Nsf=6.9
+
+==================== [ENGINE3D | seed=4] ====================
+  bosch_engine1_3d_bo  | OURS=+0.8089 | noId=+0.8188 | noN=+0.8108 | noCv=+0.8357 | +Yld=+0.7228 | sDyn=+0.6857 | K1s=5% Nsf=12.7
+  bosch_engine2_3d_bo  | OURS=+0.8290 | noId=+0.8598 | noN=+0.8432 | noCv=+0.8459 | +Yld=+0.7934 | sDyn=+0.8874 | K1s=20% Nsf=13.4
+  bosch_engine1_3d_al  | OURS=+2.8326 | noId=+2.8522 | noN=+2.8434 | noCv=+2.8429 | +Yld=+2.7322 | sDyn=+2.7736 | K1s=0% Nsf=9.5
+  bosch_engine2_3d_al  | OURS=+3.0633 | noId=+3.0926 | noN=+3.0649 | noCv=+3.0525 | +Yld=+2.9530 | sDyn=+2.9284 | K1s=0% Nsf=6.6
+
+==================== [ENGINE | seed=4] ====================
+  bosch_engine1_4d_bo  | OURS=+0.4037 | noId=+0.3732 | noN=+0.4040 | noCv=+0.4084 | +Yld=+0.3686 | sDyn=+0.4553 | K1s=6% Nsf=10.8
+  bosch_engine2_4d_bo  | OURS=+0.3242 | noId=+0.2816 | noN=+0.3114 | noCv=+0.3114 | +Yld=+0.2317 | sDyn=+0.3523 | K1s=6% Nsf=11.1
+  bosch_engine1_4d_al  | OURS=+2.2247 | noId=+2.2111 | noN=+2.2133 | noCv=+2.2031 | +Yld=+2.2149 | sDyn=+2.2928 | K1s=2% Nsf=8.7
+  bosch_engine2_4d_al  | OURS=+2.5786 | noId=+2.5821 | noN=+2.5905 | noCv=+2.5743 | +Yld=+2.5727 | sDyn=+2.5010 | K1s=0% Nsf=5.7
+
+==================== [AIRFOIL | seed=4] ====================
+  nasa_airfoil_5d_bo   | OURS=+0.2002 | noId=+0.1895 | noN=+0.2118 | noCv=+0.2062 | +Yld=+0.2049 | sDyn=+0.1601 | K1s=36% Nsf=10.8
+  nasa_airfoil_5d_al   | OURS=+1.1691 | noId=+1.1617 | noN=+1.1974 | noCv=+1.1836 | +Yld=+1.1195 | sDyn=+1.0070 | K1s=0% Nsf=2.6
+[EXACT IDENTITY ASSERTIONS PASSED: K=1 (fixed_k1/no_k_update/no_nigp/nigp_no_cov/v2_nigp/power_hk) & BO (no_safeeig) == 0.00e+00!]
+
+[DONE covsurv_core_s4 in 964.3s] Saved atomically to /data/xh/results/paper3_covsurv_v31_causal_5seeds

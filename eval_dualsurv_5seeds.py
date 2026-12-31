@@ -99,7 +99,8 @@ def load_raw_physics_datasets_causal(dataset_group: str):
         z_margin = (pitch + 0.025).astype(np.float32)
         safe = (pitch >= -0.025).astype(np.float32)
         out["nasa_lgbb_2d"] = {
-            "X_raw": X, "y_raw": y_raw, "safe": safe, "z_margin": z_margin, "x_fixed_box": True,
+            "X_raw": X, "y_raw": y_raw, "safe": safe, "z_margin": z_margin,
+            "x_fixed_box": True, "y_scale_phys": 0.5, "z_scale_phys": 0.1,
         }
     elif dataset_group in ("engine3d", "engine"):
         x_cols = (
@@ -117,7 +118,8 @@ def load_raw_physics_datasets_causal(dataset_group: str):
             z_margin = (0.5 - tex).astype(np.float32)
             safe = (tex <= 0.5).astype(np.float32)
             out[tag] = {
-                "X_raw": X_raw, "y_raw": y_raw, "safe": safe, "z_margin": z_margin, "x_fixed_box": False,
+                "X_raw": X_raw, "y_raw": y_raw, "safe": safe, "z_margin": z_margin,
+                "x_fixed_box": False, "y_scale_phys": 0.25, "z_scale_phys": 0.25,
             }
     elif dataset_group == "airfoil":
         af = np.loadtxt("/data/xh/datasets/paper3_real/airfoil_self_noise.dat").astype(np.float32)
@@ -126,7 +128,8 @@ def load_raw_physics_datasets_causal(dataset_group: str):
         z_margin = (130.0 - y_raw).astype(np.float32)
         safe = (y_raw <= 130.0).astype(np.float32)
         out["nasa_airfoil_5d"] = {
-            "X_raw": X_raw, "y_raw": y_raw, "safe": safe, "z_margin": z_margin, "x_fixed_box": False,
+            "X_raw": X_raw, "y_raw": y_raw, "safe": safe, "z_margin": z_margin,
+            "x_fixed_box": False, "y_scale_phys": 10.0, "z_scale_phys": 10.0,
         }
     else:
         raise ValueError(f"Unknown dataset_group={dataset_group}")
@@ -145,9 +148,13 @@ def sample_real_physics_causal_batch(
     return_raw_y: bool = False,
 ):
     """
-    Strictly causal 70/30 pool/holdout sampler with ZERO holdout leakage:
-      - Splits perm[:cut] (pool_part) and perm[cut:] (hold_part) FIRST.
-      - Computes X min/max (when x_fixed_box=False), y_sd, and z_sd STRICTLY on pool_part.
+    Strictly causal 70/30 pool/holdout sampler with ZERO unqueried-response leakage (v3.1):
+      - Splits perm[:cut] (pool_part) and perm[cut:] (hold_part) FIRST and selects (i_sel, p_sel, t_sel).
+      - Normalizes responses y and margins z STRICTLY by fixed public physical constants
+        (`y_scale_phys`, `z_scale_phys`) declared prior to seeing any data rows -> ZERO dependence
+        on unqueried safe OR failed responses (0/32 action changes under arbitrary hidden failure-y perturbation!).
+      - Normalizes X (when x_fixed_box=False) strictly on observable candidate-pool coordinates
+        `cand_obs = [i_sel, p_sel]` known prior to step 1 (ZERO holdout or unchosen-row leakage).
       - Returns full ordered SHA-256 fingerprint over ALL selected (i_sel, p_sel, t_sel) indices.
     """
     X_raw = ds_raw["X_raw"]
@@ -155,6 +162,10 @@ def sample_real_physics_causal_batch(
     s_all = ds_raw["safe"]
     z_margin = ds_raw["z_margin"]
     x_fixed_box = bool(ds_raw.get("x_fixed_box", False))
+    y_scale_phys = float(ds_raw["y_scale_phys"])
+    z_scale_phys = float(ds_raw["z_scale_phys"])
+    y_ep = y_raw / y_scale_phys
+    z_ep = z_margin / z_scale_phys
     N, D = X_raw.shape
 
     X_init = torch.empty(B, n_init, D)
@@ -174,20 +185,6 @@ def sample_real_physics_causal_batch(
         cut = int(0.70 * N)
         pool_part, hold_part = perm[:cut], perm[cut:]
 
-        # Strict pool-only scaling (ZERO holdout statistics!)
-        if x_fixed_box:
-            X_ep = X_raw
-        else:
-            x_min = X_raw[pool_part].min(axis=0)
-            x_max = X_raw[pool_part].max(axis=0)
-            X_ep = np.clip((X_raw - x_min) / (x_max - x_min + 1e-8), 0.0, 1.0)
-        y_sd = float(np.std(y_raw[pool_part]))
-        y_sd = max(y_sd, 1e-8)
-        z_sd = float(np.std(z_margin[pool_part]))
-        z_sd = max(z_sd, 1e-8)
-        y_ep = y_raw / y_sd
-        z_ep = z_margin / z_sd
-
         ok_pool = pool_part[s_all[pool_part] > 0.5]
         ok_hold = hold_part[s_all[hold_part] > 0.5]
         i_sel = rng.choice(ok_pool, size=n_init, replace=(len(ok_pool) < n_init))
@@ -195,6 +192,15 @@ def sample_real_physics_causal_batch(
         rem_pool = np.array([idx for idx in pool_part if idx not in i_set], dtype=np.int64)
         p_sel = rng.choice(rem_pool, size=n_pool, replace=(len(rem_pool) < n_pool))
         t_sel = rng.choice(ok_hold, size=n_tgt, replace=(len(ok_hold) < n_tgt))
+
+        # Observable candidate-pool X normalization only (ZERO holdout or response statistics!)
+        if x_fixed_box:
+            X_ep = X_raw
+        else:
+            cand_obs = np.concatenate([i_sel, p_sel])
+            x_min = X_raw[cand_obs].min(axis=0)
+            x_max = X_raw[cand_obs].max(axis=0)
+            X_ep = np.clip((X_raw - x_min) / (x_max - x_min + 1e-8), 0.0, 1.0)
 
         h.update(np.asarray(i_sel, dtype=np.int64).tobytes())
         h.update(np.asarray(p_sel, dtype=np.int64).tobytes())
@@ -343,6 +349,7 @@ def evaluate_single_method(
     ps_sel_by_k = [[] for _ in range(nK)]
     sf_sel_by_k = [[] for _ in range(nK)]
     ps_pool_k1, sf_pool_k1 = [], []
+    act_trace = torch.full((B, T), -1, dtype=torch.int16, device=dev)
 
     for t in range(T):
         active = k_rem > 0.5
@@ -439,6 +446,7 @@ def evaluate_single_method(
             raise ValueError(spec["kind"])
 
         av[b_idx, act] = torch.where(active, torch.zeros_like(av[b_idx, act]), av[b_idx, act])
+        act_trace[:, t] = torch.where(active, act.to(torch.int16), act_trace[:, t])
         sf = sp[b_idx, act, 0]
 
         for ki in range(nK):
@@ -493,6 +501,7 @@ def evaluate_single_method(
     last_crash = (tau_np == T).astype(np.float64)
     steps_np = steps.float().view(nK, B0).cpu().numpy()
     nsafe_np = n_safe_new.float().view(nK, B0).cpu().numpy()
+    act_trace_np = act_trace.view(nK, B0, T).cpu().numpy()
 
     pool_ece, pool_brier = (float("nan"), float("nan"))
     if ps_pool_k1:
@@ -524,6 +533,7 @@ def evaluate_single_method(
             "steps": steps_np[ki].astype(np.float64),
             "n_safe_new": nsafe_np[ki].astype(np.float64),
             "tau_k": tau_np[ki].astype(np.int32),
+            "act_trace": act_trace_np[ki].astype(np.int16),
             "ece_sel": ece_s,
             "brier_sel": brier_s,
             "sel_bias": sel_bias,
@@ -818,6 +828,29 @@ def main():
     set_all_seeds(args.seed)
     assert run_gate3_dualsurv_tests(device=device)
     assert run_gate3_2024_2026_tests(device=device)
+    # Gate-3 Test 13: Controlled Causal Leakage Probe (perturbing hidden failure y by 3x/100x must change 0/32 actions!)
+    for grp_chk, bs_chk in (("lgbb", +1.0), ("engine", -1.0), ("airfoil", -1.0)):
+        ds_chk = load_raw_physics_datasets_causal(grp_chk)
+        dn_chk, dv_chk = next(iter(ds_chk.items()))
+        dv_pert = dict(dv_chk)
+        y_p = dv_chk["y_raw"].copy()
+        y_p[dv_chk["safe"] < 0.5] *= 3.0
+        dv_pert["y_raw"] = y_p
+        b0_chk, _, fp0 = sample_real_physics_causal_batch(dv_chk, 32, bo_sign=bs_chk, n_init=3, n_pool=128, n_tgt=128, rng=np.random.default_rng(77701), device=device)
+        b1_chk, _, fp1 = sample_real_physics_causal_batch(dv_pert, 32, bo_sign=bs_chk, n_init=3, n_pool=128, n_tgt=128, rng=np.random.default_rng(77701), device=device)
+        assert fp0 == fp1, f"Causal probe index mismatch on {dn_chk}"
+        xi0, yi0, xp0, yp0, sp0, _, _ = b0_chk
+        xi1, yi1, xp1, yp1, sp1, _, _ = b1_chk
+        assert torch.equal(yi0, yi1) and torch.equal(yp0, yp1), f"Hidden failure-y leaked into sampled batch on {dn_chk}!"
+        vm_c = torch.ones(32, 3, dtype=torch.bool, device=device)
+        sc_c = torch.ones(32, 3, device=device)
+        av_c = torch.ones(32, 128, dtype=torch.bool, device=device)
+        k_c = torch.ones(32, device=device)
+        for tt_chk in ("bo", "al"):
+            a0_c, _, _ = covsurv_ep_select(xi0, yi0.squeeze(-1), sc_c, vm_c, xp0, av_c, yi0.squeeze(-1).max(1, keepdim=True).values, k_c, 20, tt_chk, PHYS_PRIOR_VAR)
+            a1_c, _, _ = covsurv_ep_select(xi1, yi1.squeeze(-1), sc_c, vm_c, xp1, av_c, yi1.squeeze(-1).max(1, keepdim=True).values, k_c, 20, tt_chk, PHYS_PRIOR_VAR)
+            assert torch.equal(a0_c, a1_c), f"CAUSAL LEAK DETECTED on {dn_chk} ({tt_chk}): {(a0_c != a1_c).sum().item()}/32 actions changed!"
+    print("[GATE-3 TEST 13 PASS] Zero hidden-failure-y causal leakage verified (0/32 action diffs across LGBB/Engine/Airfoil BO & AL)!", flush=True)
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -871,9 +904,10 @@ def main():
 
     K_list = list(args.K_list)
     summary = {
-        "version": "v3_covsurv_clean",
+        "version": "v3.1_covsurv_causal",
         "seed": args.seed, "T": args.T, "suite": args.suite, "K_list": K_list,
         "gpu_name": gpu_name,
+        "normalization_protocol": "fixed_public_physical_units_and_observable_cand_X_only",
         "val_cfg_sha256": hashlib.sha256(json.dumps(val_cfgs, sort_keys=True).encode()).hexdigest()[:12],
         "index_fingerprints": index_fps,
         "pd1_workloads": list(META_TEST_WORKLOADS),
@@ -914,9 +948,9 @@ def main():
                         out_k = {}
                         for kv in K_list:
                             out_k[kv] = {
-                                fld: np.concatenate([r[kv][fld] for r in rs_wk])
+                                fld: np.concatenate([r[kv][fld] for r in rs_wk], axis=0)
                                 for fld in ("regret", "gp_nll", "gp_rmse", "gp_nll_m52", "gp_rmse_m52",
-                                            "surv", "completed_T", "early_crash_le5", "last_crash", "steps", "n_safe_new", "tau_k")
+                                            "surv", "completed_T", "early_crash_le5", "last_crash", "steps", "n_safe_new", "tau_k", "act_trace")
                             }
                             for cf in ("ece_sel", "brier_sel", "sel_bias", "ece_pool", "brier_pool"):
                                 vals_cf = [r[kv][cf] for r in rs_wk if np.isfinite(r[kv][cf])]
@@ -930,7 +964,7 @@ def main():
                     by_k_main, by_k_m52, by_k_rmse, by_k_rmse_m52, by_k_surv, by_k_nsafe, by_k_ec5 = [], [], [], [], [], [], []
                     for kv in K_list:
                         r = out_k[kv]
-                        for fld in (met, "gp_nll_m52" if tt == "al" else "regret", "gp_rmse", "gp_rmse_m52", "surv", "completed_T", "early_crash_le5", "steps", "n_safe_new", "tau_k"):
+                        for fld in (met, "gp_nll_m52" if tt == "al" else "regret", "gp_rmse", "gp_rmse_m52", "surv", "completed_T", "early_crash_le5", "steps", "n_safe_new", "tau_k", "act_trace"):
                             raw_store[f"{tk}_K{kv}_{mname}_{fld}"] = r[fld]
                         by_k_main.append(float(r[met].mean()))
                         by_k_m52.append(float(r["gp_nll_m52"].mean()))

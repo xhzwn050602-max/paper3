@@ -182,7 +182,7 @@ def log_h_stable(z: torch.Tensor) -> torch.Tensor:
 @torch.no_grad()
 def log_normal_ei_stable(mu: torch.Tensor, std: torch.Tensor, y_inc: torch.Tensor) -> torch.Tensor:
     """Stable piecewise double-precision log Expected Improvement log(EI(x))."""
-    s = std.double().clamp(min=1e-12)
+    s = std.double().clamp(min=1e-30)
     z = (mu.double() - y_inc.double()) / s
     return (torch.log(s) + log_h_stable(z).double()).float()
 

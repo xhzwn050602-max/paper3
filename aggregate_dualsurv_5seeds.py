@@ -480,9 +480,10 @@ def aggregate_split(jsons, npzs, seeds, label: str, n_boot: int = 10000):
     for cmp in sorted(comp_list, key=lambda x: rk4f[x]):
         b = boot_res[cmp]
         bo = b["bo_4f_norm"]; al = b["al_4f_nll"]; m52 = b["al_4f_m52"]; ec5 = b["k1_ec5_4f_reduction"]; nsf = b["k1_nsafe_4f_gain"]
+        ph_str = "<1e-4" if b["bo_p_holm"] == 0.0 else f"={b['bo_p_holm']:.4f}"
         print(
             f"  vs {cmp:<19} | W={b['wins_14']:2d}/14 (BO:{b['wins_bo_7']}/7 AL:{b['wins_al_7']}/7) "
-            f"| BO={bo['diff']:+.4f} [{bo['ci_lo']:+.4f},{bo['ci_hi']:+.4f}] (pH={b['bo_p_holm']:.4f}) "
+            f"| BO={bo['diff']:+.4f} [{bo['ci_lo']:+.4f},{bo['ci_hi']:+.4f}] (pH{ph_str}) "
             f"| AL={al['diff']:+.4f} [{al['ci_lo']:+.4f},{al['ci_hi']:+.4f}] (M52={m52['diff']:+.4f}) "
             f"| K1_EC5={ec5['diff']:+.4f} [{ec5['ci_lo']:+.4f},{ec5['ci_hi']:+.4f}] K1_Nsf={nsf['diff']:+.3f}"
         )
@@ -585,7 +586,8 @@ def main():
             )
 
     report = {
-        "version": "v3_covsurv_clean",
+        "version": "v3.1_covsurv_causal",
+        "normalization_protocol": "fixed_public_physical_units_and_observable_cand_X_only",
         "val_cfg_sha256": val_hash,
         "available_seeds": avail,
         "n_boot": args.n_boot,

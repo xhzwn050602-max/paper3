@@ -1,0 +1,38 @@
+[GATE-3 PASS] All 12 CovSurv-EP mathematical, concavity, PSD, Theorem 1/2, and invariance unit tests PASSED!
+====================================================================================
+[GATE-3 Baselines 2024-2026] Unit Tests: LogCEI, cMES-Binary, 2-Step GP Lookahead
+====================================================================================
+  [Test 1] LogCEI exact log_h(-50..+50) finite & monotone (0 jump at -8/-25): -1258.7 .. 3.9
+  [Test 2-BO] LogCEI, cMES-Binary, 2-Step GP Lookahead (h=1 exact): ALL PASSED
+  [Test 2-AL] LogCEI, cMES-Binary, 2-Step GP Lookahead (h=1 exact): ALL PASSED
+[GATE-3 Baselines 2024-2026] ALL TESTS PASSED PERFECTLY!
+[GATE-3 TEST 13 PASS] Zero hidden-failure-y causal leakage verified (0/32 action diffs across LGBB/Engine/Airfoil BO & AL)!
+[VAL-LOCKED] Loaded frozen hyperparams from /data/xh/results/paper3_covsurv_v31_causal_5seeds/locked_val_cfg.json
+[OFFICIAL ASAL STRICT=TRUE] 2D=ContinuousGP2DPolicy_loss_MinUnsafeGPEntropy2LossConfig/T1x40_alpha5_seed2 | 3D=ContinuousGP3DPolicy_loss_MinUnsafeGPEntropy2LossConfig/T1x60_alpha5_seed0 | GPU=NVIDIA RTX A6000
+
+==================== [PD1 | seed=4] ====================
+  pd1_bo               | s2st=+0.0234 | lCEI=+0.0286 | 2st=+0.0259 | gDyn=+0.0119 | SCBO=+0.0322
+  pd1_al               | s2st=-1.5422 | lCEI=-0.9985 | 2st=-0.9167 | gDyn=-1.2121 | SCBO=-0.5855
+
+==================== [LGBB | seed=4] ====================
+  nasa_lgbb_2d_bo      | s2st=+0.2953 | lCEI=+0.3683 | 2st=+0.3462 | gDyn=+0.3443 | SCBO=+0.4816
+  nasa_lgbb_2d_al      | s2st=-0.6275 | lCEI=-0.3354 | 2st=-0.4135 | gDyn=-0.8040 | SCBO=-0.1256
+
+==================== [ENGINE3D | seed=4] ====================
+  bosch_engine1_3d_bo  | s2st=+1.5610 | lCEI=+1.5469 | 2st=+1.3048 | gDyn=+0.9156 | SCBO=+2.6276
+  bosch_engine2_3d_bo  | s2st=+1.2562 | lCEI=+1.5961 | 2st=+1.3327 | gDyn=+1.0478 | SCBO=+2.7682
+  bosch_engine1_3d_al  | s2st=+2.8626 | lCEI=+4.3884 | 2st=+4.6240 | gDyn=+3.5424 | SCBO=+5.3773
+  bosch_engine2_3d_al  | s2st=+3.6573 | lCEI=+4.2195 | 2st=+4.2842 | gDyn=+3.9165 | SCBO=+5.0721
+
+==================== [ENGINE | seed=4] ====================
+  bosch_engine1_4d_bo  | s2st=+0.8870 | lCEI=+1.0466 | 2st=+0.9534 | gDyn=+0.5634 | SCBO=+2.3954
+  bosch_engine2_4d_bo  | s2st=+0.6811 | lCEI=+0.6497 | 2st=+0.6446 | gDyn=+0.4586 | SCBO=+2.2481
+  bosch_engine1_4d_al  | s2st=+2.2761 | lCEI=+4.4040 | 2st=+3.6344 | gDyn=+3.0418 | SCBO=+4.0246
+  bosch_engine2_4d_al  | s2st=+3.1120 | lCEI=+3.6597 | 2st=+3.7642 | gDyn=+3.0448 | SCBO=+4.4092
+
+==================== [AIRFOIL | seed=4] ====================
+  nasa_airfoil_5d_bo   | s2st=+0.1100 | lCEI=+0.1106 | 2st=+0.1188 | gDyn=+0.1548 | SCBO=+0.4338
+  nasa_airfoil_5d_al   | s2st=+1.1952 | lCEI=+0.9990 | 2st=+1.0095 | gDyn=+0.9929 | SCBO=+1.1529
+
+[DONE covsurv_ext_s4 in 1291.0s] Saved atomically to /data/xh/results/paper3_covsurv_v31_causal_5seeds
+DONE_EXT_S4

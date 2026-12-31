@@ -220,7 +220,7 @@ def fit_exact_map_gp_full_cov_batched(
     B, M, D = X_ctx.shape
     Np = X_pool.shape[1]
     dev = X_ctx.device
-    sc = math.sqrt(max(float(prior_var), 1e-12))
+    sc = math.sqrt(max(float(prior_var), 1e-30))
     y_norm = y_ctx / sc
     mf = ok_mask.float()
     N = mf.sum(dim=1).clamp(min=0.0)
@@ -391,7 +391,7 @@ def safe_set_eig_batched(Sigma_f: torch.Tensor, noise_var: torch.Tensor, p_s: to
     """
     # Normalize by trace scale so Safe-EIG is 100% invariant across arbitrary y scales (0.01x .. 100x+)
     raw_diag = torch.diagonal(Sigma_f, dim1=1, dim2=2)
-    scale = (raw_diag.mean(dim=1) + noise_var).clamp(min=1e-18)
+    scale = (raw_diag.mean(dim=1) + noise_var).clamp(min=1e-30)
     Sig_n = Sigma_f / scale.view(-1, 1, 1)
     nv_n = noise_var / scale
     diag_f = torch.diagonal(Sig_n, dim1=1, dim2=2).clamp(min=1e-7)  # (B, Np)

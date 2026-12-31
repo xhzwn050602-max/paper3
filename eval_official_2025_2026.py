@@ -605,7 +605,8 @@ def main():
     modes_bo = ["aline_inf_myopic", "aline_inf_dyn", "aline_inf_dyn_c1", "aline_inf_covsurv", "aline_inf_dualsurv"]
 
     summary = {
-        "version": "v3_covsurv_clean",
+        "version": "v3.1_covsurv_causal",
+        "normalization_protocol": "fixed_public_physical_units",
         "seed": args.seed, "T": args.T, "gpu_name": gpu_name,
         "idx_fp": idx_fp, "ckpt_meta": ckpt_meta,
         "locked_dyn_c": {"des": dyn_c_des, "inf_al": dyn_c_inf_al, "inf_bo": dyn_c_inf_bo},
