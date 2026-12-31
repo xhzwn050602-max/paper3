@@ -1,0 +1,38 @@
+[GATE-3 PASS] All 12 CovSurv-EP mathematical, concavity, PSD, Theorem 1/2, and invariance unit tests PASSED!
+====================================================================================
+[GATE-3 Baselines 2024-2026] Unit Tests: LogCEI, cMES-Binary, 2-Step GP Lookahead
+====================================================================================
+  [Test 1] LogCEI exact log_h(-50..+50) finite & monotone (0 jump at -8/-25): -1258.7 .. 3.9
+  [Test 2-BO] LogCEI, cMES-Binary, 2-Step GP Lookahead (h=1 exact): ALL PASSED
+  [Test 2-AL] LogCEI, cMES-Binary, 2-Step GP Lookahead (h=1 exact): ALL PASSED
+[GATE-3 Baselines 2024-2026] ALL TESTS PASSED PERFECTLY!
+[VAL-LOCKED] Loaded frozen hyperparams from /data/xh/results/paper3_covsurv_v3_5seeds/locked_val_cfg.json
+[OFFICIAL ASAL STRICT=TRUE] 2D=ContinuousGP2DPolicy_loss_MinUnsafeGPEntropy2LossConfig/T1x40_alpha5_seed2 | 3D=ContinuousGP3DPolicy_loss_MinUnsafeGPEntropy2LossConfig/T1x60_alpha5_seed0 | GPU=NVIDIA RTX A6000
+
+==================== [PD1 | seed=4] ====================
+  pd1_bo               | s2st=+0.0234 | lCEI=+0.0286 | 2st=+0.0259 | gDyn=+0.0119 | SCBO=+0.0322
+  pd1_al               | s2st=-1.5422 | lCEI=-0.9985 | 2st=-0.9167 | gDyn=-1.2121 | SCBO=-0.5855
+
+==================== [LGBB | seed=4] ====================
+[W1231 03:51:56.077123901 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 155189248 bytes (free: 105840640, total: 50899386368).
+  nasa_lgbb_2d_bo      | s2st=+0.3326 | lCEI=+0.4136 | 2st=+0.3756 | gDyn=+0.3588 | SCBO=+0.5295
+  nasa_lgbb_2d_al      | s2st=-0.4925 | lCEI=-0.2162 | 2st=-0.3088 | gDyn=-0.6834 | SCBO=-0.0016
+
+==================== [ENGINE3D | seed=4] ====================
+  bosch_engine1_3d_bo  | s2st=+0.3333 | lCEI=+0.4217 | 2st=+0.3403 | gDyn=+0.3128 | SCBO=+0.7026
+  bosch_engine2_3d_bo  | s2st=+0.3581 | lCEI=+0.3755 | 2st=+0.3590 | gDyn=+0.3155 | SCBO=+0.7134
+  bosch_engine1_3d_al  | s2st=+2.0500 | lCEI=+2.7438 | 2st=+2.5644 | gDyn=+1.7533 | SCBO=+2.9881
+  bosch_engine2_3d_al  | s2st=+2.0871 | lCEI=+2.3615 | 2st=+2.2814 | gDyn=+1.8422 | SCBO=+2.7413
+
+==================== [ENGINE | seed=4] ====================
+  bosch_engine1_4d_bo  | s2st=+0.2337 | lCEI=+0.2949 | 2st=+0.2418 | gDyn=+0.2079 | SCBO=+0.6353
+  bosch_engine2_4d_bo  | s2st=+0.1909 | lCEI=+0.1970 | 2st=+0.1999 | gDyn=+0.1556 | SCBO=+0.6027
+  bosch_engine1_4d_al  | s2st=+1.0206 | lCEI=+2.1722 | 2st=+2.1747 | gDyn=+1.1900 | SCBO=+2.1994
+  bosch_engine2_4d_al  | s2st=+1.4320 | lCEI=+1.9352 | 2st=+1.7393 | gDyn=+1.2216 | SCBO=+2.1276
+
+==================== [AIRFOIL | seed=4] ====================
+  nasa_airfoil_5d_bo   | s2st=+0.2181 | lCEI=+0.2049 | 2st=+0.2343 | gDyn=+0.2274 | SCBO=+0.6717
+  nasa_airfoil_5d_al   | s2st=+1.7010 | lCEI=+1.4416 | 2st=+1.4200 | gDyn=+1.4193 | SCBO=+1.6521
+
+[DONE covsurv_ext_s4 in 1026.9s] Saved atomically to /data/xh/results/paper3_covsurv_v3_5seeds
+DONE_EXT_S4

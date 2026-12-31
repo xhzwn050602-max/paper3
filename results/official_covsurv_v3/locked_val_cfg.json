@@ -1,0 +1,6 @@
+{
+  "val_seed": 12345,
+  "dyn_c_des": 0.5,
+  "dyn_c_inf_al": 0.5,
+  "dyn_c_inf_bo": 1.8
+}

@@ -1,0 +1,36 @@
+[OFFICIAL STRICT=TRUE] ALINE 2D loaded: inf=2fd81088f833, des=abe085bb8c6f
+[LOCKED VAL CFG] Loaded: des=0.5, inf_al=0.5, inf_bo=1.8
+[LGBB 2D v2 CAUSAL seed=2] idx_fp=67492b41a7eadf47 | GPU=cpu(4t)
+
+=== [HONEST HOME-TURF CHECK: Unconstrained K=20, Real Unmasked y on LGBB 2D AL] ===
+  random                   | NLL_RBF=-0.4579 | NLL_M52=-0.5082 | RMSE=0.1557
+  gp_us                    | NLL_RBF=-0.7826 | NLL_M52=-0.8167 | RMSE=0.0939
+  aline_des_raw            | NLL_RBF=-0.5105 | NLL_M52=-0.5687 | RMSE=0.1195
+  copex_style_raw          | NLL_RBF=-0.5784 | NLL_M52=-0.6222 | RMSE=0.1141
+  aline_inf_covsurv        | NLL_RBF=-0.5786 | NLL_M52=-0.6308 | RMSE=0.1129
+
+=== [NASA LGBB 2D AL: Official ALINE + COPEx-Style + Identifiable Plug-In] ===
+  random                 | K1-4=-0.0099 (M52=+0.0495) | K1..5=[0.476, 0.077, -0.2, -0.393, -0.579] | K1s=0% Nsf=1.6
+  gp_us                  | K1-4=+0.4891 (M52=+0.5802) | K1..5=[0.699, 0.524, 0.405, 0.329, 0.267] | K1s=0% Nsf=0.4
+  aline_des_raw          | K1-4=+0.1764 (M52=+0.2599) | K1..5=[0.316, 0.194, 0.15, 0.045, 0.039] | K1s=0% Nsf=2.5
+  aline_des_dyn          | K1-4=-0.5961 (M52=-0.6848) | K1..5=[0.37, -0.851, -0.931, -0.973, -0.962] | K1s=9% Nsf=15.7
+  aline_des_myopic       | K1-4=+0.0639 (M52=+0.1505) | K1..5=[0.295, 0.061, -0.027, -0.073, -0.152] | K1s=0% Nsf=2.5
+  aline_des_covsurv      | K1-4=-0.3916 (M52=-0.3327) | K1..5=[0.243, -0.44, -0.655, -0.714, -0.762] | K1s=0% Nsf=2.8
+  aline_des_dualsurv     | K1-4=-0.4195 (M52=-0.3645) | K1..5=[0.212, -0.49, -0.687, -0.713, -0.762] | K1s=0% Nsf=2.9
+  copex_style_raw        | K1-4=+0.0270 (M52=+0.1052) | K1..5=[0.264, 0.044, -0.096, -0.104, -0.112] | K1s=0% Nsf=1.4
+  copex_style_safe       | K1-4=-0.5688 (M52=-0.5281) | K1..5=[0.047, -0.597, -0.834, -0.891, -0.941] | K1s=0% Nsf=2.0
+  aline_inf_myopic       | K1-4=-0.6632 (M52=-0.6271) | K1..5=[-0.186, -0.729, -0.836, -0.903, -0.934] | K1s=0% Nsf=4.0
+  aline_inf_dyn          | K1-4=-0.6945 (M52=-0.7953) | K1..5=[0.044, -0.872, -0.995, -0.955, -0.964] | K1s=10% Nsf=16.0
+  aline_inf_dyn_c1       | K1-4=-0.7059 (M52=-0.7651) | K1..5=[-0.025, -0.894, -0.958, -0.947, -0.945] | K1s=0% Nsf=12.2
+  aline_inf_covsurv      | K1-4=-0.8012 (M52=-0.8570) | K1..5=[-0.366, -0.921, -0.962, -0.957, -0.959] | K1s=0% Nsf=11.2
+  aline_inf_dualsurv     | K1-4=-0.8053 (M52=-0.8607) | K1..5=[-0.337, -0.931, -0.982, -0.971, -0.965] | K1s=0% Nsf=12.5
+
+=== [NASA LGBB 2D BO: Minimal Identifiable Official ALINE Inference Plug-In] ===
+  aline_inf_myopic       | K1-4=+0.1966 | K1..5=[0.321, 0.176, 0.151, 0.138, 0.129] | K1s=0% Nsf=3.7
+  aline_inf_dyn          | K1-4=+0.1985 | K1..5=[0.271, 0.223, 0.16, 0.139, 0.136] | K1s=0% Nsf=5.4
+  aline_inf_dyn_c1       | K1-4=+0.2293 | K1..5=[0.35, 0.246, 0.174, 0.147, 0.136] | K1s=0% Nsf=9.7
+  aline_inf_covsurv      | K1-4=+0.1905 | K1..5=[0.277, 0.195, 0.155, 0.135, 0.134] | K1s=0% Nsf=6.2
+  aline_inf_dualsurv     | K1-4=+0.1877 | K1..5=[0.282, 0.182, 0.151, 0.135, 0.134] | K1s=0% Nsf=6.6
+
+[DONE OFFICIAL LGBB v2 s2 in 530.8s] Saved to /data/xh/results/paper3_official_covsurv_v3
+DONE_OFF_S2

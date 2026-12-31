@@ -1,0 +1,21 @@
+[GATE-3 PASS] All 12 CovSurv-EP mathematical, concavity, PSD, Theorem 1/2, and invariance unit tests PASSED!
+====================================================================================
+[GATE-3 Baselines 2024-2026] Unit Tests: LogCEI, cMES-Binary, 2-Step GP Lookahead
+====================================================================================
+  [Test 1] LogCEI exact log_h(-50..+50) finite & monotone (0 jump at -8/-25): -1258.7 .. 3.9
+  [Test 2-BO] LogCEI, cMES-Binary, 2-Step GP Lookahead (h=1 exact): ALL PASSED
+  [Test 2-AL] LogCEI, cMES-Binary, 2-Step GP Lookahead (h=1 exact): ALL PASSED
+[GATE-3 Baselines 2024-2026] ALL TESTS PASSED PERFECTLY!
+[VAL-LOCKING] Tuning baseline/ablation hyperparams ONCE on seed-independent val sets...
+  [VAL-LOCKED pd1      bo] const_k=4 same_dyn_c=2.5 gp_dyn_c=1.2 so_d=0.25 pd_eta=0.5
+  [VAL-LOCKED pd1      al] const_k=4 same_dyn_c=0.8 gp_dyn_c=2.5 so_d=0.35 pd_eta=3.0
+  [VAL-LOCKED lgbb     bo] const_k=1 same_dyn_c=1.8 gp_dyn_c=0.8 so_d=0.15 pd_eta=3.0
+  [VAL-LOCKED lgbb     al] const_k=1 same_dyn_c=0.5 gp_dyn_c=0.5 so_d=0.08 pd_eta=3.0
+  [VAL-LOCKED engine3d bo] const_k=2 same_dyn_c=1.2 gp_dyn_c=1.8 so_d=0.25 pd_eta=1.5
+  [VAL-LOCKED engine3d al] const_k=2 same_dyn_c=0.8 gp_dyn_c=0.5 so_d=0.15 pd_eta=0.5
+  [VAL-LOCKED engine   bo] const_k=2 same_dyn_c=2.5 gp_dyn_c=0.8 so_d=0.25 pd_eta=0.5
+  [VAL-LOCKED engine   al] const_k=4 same_dyn_c=1.2 gp_dyn_c=0.5 so_d=0.15 pd_eta=0.5
+  [VAL-LOCKED airfoil  bo] const_k=1 same_dyn_c=1.2 gp_dyn_c=1.8 so_d=0.08 pd_eta=3.0
+  [VAL-LOCKED airfoil  al] const_k=2 same_dyn_c=0.8 gp_dyn_c=0.5 so_d=0.15 pd_eta=0.5
+[VAL-ONLY DONE]
+DONE_MAIN_VAL

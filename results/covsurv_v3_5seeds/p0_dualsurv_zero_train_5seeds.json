@@ -1,0 +1,264 @@
+{
+  "canonical_128": {
+    "K=1": {
+      "A": 3.161637071718602,
+      "B": 2.933562948407762
+    },
+    "K=2": {
+      "A": 3.161637071718602,
+      "B": 3.723972216337409
+    }
+  },
+  "g1_nat": 0.2280741233108401,
+  "g2_nat": 0.5623351446188072,
+  "minimax_lb_nat": 0.16226289381923664,
+  "aggregate_5seeds": {
+    "exact_dp": {
+      "regret_k1_mean": 0.0,
+      "regret_k1_std": 0.0,
+      "regret_k2_mean": 0.0,
+      "regret_k2_std": 0.0,
+      "joint_reversal_mean": 1.0,
+      "joint_reversal_std": 0.0
+    },
+    "survival_voi_zero_train": {
+      "regret_k1_mean": 0.0,
+      "regret_k1_std": 0.0,
+      "regret_k2_mean": 0.0,
+      "regret_k2_std": 0.0,
+      "joint_reversal_mean": 1.0,
+      "joint_reversal_std": 0.0
+    },
+    "dualsurv_pointwise": {
+      "regret_k1_mean": 0.24450027682620665,
+      "regret_k1_std": 0.002619882563527649,
+      "regret_k2_mean": 0.0,
+      "regret_k2_std": 0.0,
+      "joint_reversal_mean": 0.0,
+      "joint_reversal_std": 0.0
+    },
+    "myopic_1step": {
+      "regret_k1_mean": 0.24450027682620665,
+      "regret_k1_std": 0.002619882563527649,
+      "regret_k2_mean": 0.0,
+      "regret_k2_std": 0.0,
+      "joint_reversal_mean": 0.0,
+      "joint_reversal_std": 0.0
+    },
+    "dynamic_risk_schedule": {
+      "regret_k1_mean": 0.24450027682620665,
+      "regret_k1_std": 0.002619882563527649,
+      "regret_k2_mean": 0.0,
+      "regret_k2_std": 0.0,
+      "joint_reversal_mean": 0.0,
+      "joint_reversal_std": 0.0
+    }
+  },
+  "per_seed": [
+    {
+      "seed": 0,
+      "n_instances": 2000,
+      "methods": {
+        "exact_dp": {
+          "regret_k1": 0.0,
+          "regret_k2": 0.0,
+          "opt_acc_k1": 1.0,
+          "opt_acc_k2": 1.0,
+          "joint_reversal_acc": 1.0
+        },
+        "survival_voi_zero_train": {
+          "regret_k1": 0.0,
+          "regret_k2": 0.0,
+          "opt_acc_k1": 1.0,
+          "opt_acc_k2": 1.0,
+          "joint_reversal_acc": 1.0
+        },
+        "dualsurv_pointwise": {
+          "regret_k1": 0.2432904189290931,
+          "regret_k2": 0.0,
+          "opt_acc_k1": 0.0,
+          "opt_acc_k2": 1.0,
+          "joint_reversal_acc": 0.0
+        },
+        "myopic_1step": {
+          "regret_k1": 0.2432904189290931,
+          "regret_k2": 0.0,
+          "opt_acc_k1": 0.0,
+          "opt_acc_k2": 1.0,
+          "joint_reversal_acc": 0.0
+        },
+        "dynamic_risk_schedule": {
+          "regret_k1": 0.2432904189290931,
+          "regret_k2": 0.0,
+          "opt_acc_k1": 0.0,
+          "opt_acc_k2": 1.0,
+          "joint_reversal_acc": 0.0
+        }
+      }
+    },
+    {
+      "seed": 1,
+      "n_instances": 2000,
+      "methods": {
+        "exact_dp": {
+          "regret_k1": 0.0,
+          "regret_k2": 0.0,
+          "opt_acc_k1": 1.0,
+          "opt_acc_k2": 1.0,
+          "joint_reversal_acc": 1.0
+        },
+        "survival_voi_zero_train": {
+          "regret_k1": 0.0,
+          "regret_k2": 0.0,
+          "opt_acc_k1": 1.0,
+          "opt_acc_k2": 1.0,
+          "joint_reversal_acc": 1.0
+        },
+        "dualsurv_pointwise": {
+          "regret_k1": 0.24294745775409507,
+          "regret_k2": 0.0,
+          "opt_acc_k1": 0.0,
+          "opt_acc_k2": 1.0,
+          "joint_reversal_acc": 0.0
+        },
+        "myopic_1step": {
+          "regret_k1": 0.24294745775409507,
+          "regret_k2": 0.0,
+          "opt_acc_k1": 0.0,
+          "opt_acc_k2": 1.0,
+          "joint_reversal_acc": 0.0
+        },
+        "dynamic_risk_schedule": {
+          "regret_k1": 0.24294745775409507,
+          "regret_k2": 0.0,
+          "opt_acc_k1": 0.0,
+          "opt_acc_k2": 1.0,
+          "joint_reversal_acc": 0.0
+        }
+      }
+    },
+    {
+      "seed": 2,
+      "n_instances": 2000,
+      "methods": {
+        "exact_dp": {
+          "regret_k1": 0.0,
+          "regret_k2": 0.0,
+          "opt_acc_k1": 1.0,
+          "opt_acc_k2": 1.0,
+          "joint_reversal_acc": 1.0
+        },
+        "survival_voi_zero_train": {
+          "regret_k1": 0.0,
+          "regret_k2": 0.0,
+          "opt_acc_k1": 1.0,
+          "opt_acc_k2": 1.0,
+          "joint_reversal_acc": 1.0
+        },
+        "dualsurv_pointwise": {
+          "regret_k1": 0.24554168483741645,
+          "regret_k2": 0.0,
+          "opt_acc_k1": 0.0,
+          "opt_acc_k2": 1.0,
+          "joint_reversal_acc": 0.0
+        },
+        "myopic_1step": {
+          "regret_k1": 0.24554168483741645,
+          "regret_k2": 0.0,
+          "opt_acc_k1": 0.0,
+          "opt_acc_k2": 1.0,
+          "joint_reversal_acc": 0.0
+        },
+        "dynamic_risk_schedule": {
+          "regret_k1": 0.24554168483741645,
+          "regret_k2": 0.0,
+          "opt_acc_k1": 0.0,
+          "opt_acc_k2": 1.0,
+          "joint_reversal_acc": 0.0
+        }
+      }
+    },
+    {
+      "seed": 3,
+      "n_instances": 2000,
+      "methods": {
+        "exact_dp": {
+          "regret_k1": 0.0,
+          "regret_k2": 0.0,
+          "opt_acc_k1": 1.0,
+          "opt_acc_k2": 1.0,
+          "joint_reversal_acc": 1.0
+        },
+        "survival_voi_zero_train": {
+          "regret_k1": 0.0,
+          "regret_k2": 0.0,
+          "opt_acc_k1": 1.0,
+          "opt_acc_k2": 1.0,
+          "joint_reversal_acc": 1.0
+        },
+        "dualsurv_pointwise": {
+          "regret_k1": 0.24162741388505093,
+          "regret_k2": 0.0,
+          "opt_acc_k1": 0.0,
+          "opt_acc_k2": 1.0,
+          "joint_reversal_acc": 0.0
+        },
+        "myopic_1step": {
+          "regret_k1": 0.24162741388505093,
+          "regret_k2": 0.0,
+          "opt_acc_k1": 0.0,
+          "opt_acc_k2": 1.0,
+          "joint_reversal_acc": 0.0
+        },
+        "dynamic_risk_schedule": {
+          "regret_k1": 0.24162741388505093,
+          "regret_k2": 0.0,
+          "opt_acc_k1": 0.0,
+          "opt_acc_k2": 1.0,
+          "joint_reversal_acc": 0.0
+        }
+      }
+    },
+    {
+      "seed": 4,
+      "n_instances": 2000,
+      "methods": {
+        "exact_dp": {
+          "regret_k1": 0.0,
+          "regret_k2": 0.0,
+          "opt_acc_k1": 1.0,
+          "opt_acc_k2": 1.0,
+          "joint_reversal_acc": 1.0
+        },
+        "survival_voi_zero_train": {
+          "regret_k1": 0.0,
+          "regret_k2": 0.0,
+          "opt_acc_k1": 1.0,
+          "opt_acc_k2": 1.0,
+          "joint_reversal_acc": 1.0
+        },
+        "dualsurv_pointwise": {
+          "regret_k1": 0.24909440872537778,
+          "regret_k2": 0.0,
+          "opt_acc_k1": 0.0,
+          "opt_acc_k2": 1.0,
+          "joint_reversal_acc": 0.0
+        },
+        "myopic_1step": {
+          "regret_k1": 0.24909440872537778,
+          "regret_k2": 0.0,
+          "opt_acc_k1": 0.0,
+          "opt_acc_k2": 1.0,
+          "joint_reversal_acc": 0.0
+        },
+        "dynamic_risk_schedule": {
+          "regret_k1": 0.24909440872537778,
+          "regret_k2": 0.0,
+          "opt_acc_k1": 0.0,
+          "opt_acc_k2": 1.0,
+          "joint_reversal_acc": 0.0
+        }
+      }
+    }
+  ]
+}
